@@ -1,14 +1,24 @@
 # Proof certificates: format v1, checker and emitter (as built, 6-7 Dec 2026)
 
-> **Note added for this repository (22 Dec 2026).** This is the design note of 6-7 December, written for the Rust
-> checker `native/certcheck/` before the Lean checker existed. Where it calls the Rust checker trusted or official, or
-> says the Lean port and the rules sign-off are not done, it is out of date. The proof uses only the Lean checker,
-> `checkFile` in `formal/PenteCert/Check.lean`. It accepts a file only if the header has version 1, rules 2 (Black may
-> pass) and claim 1. An `ASSUME` record is allowed only for a position that is the root of an earlier file in the list
-> (`formal/PenteCert/Lanes.lean`); there is no test of measures. The limits 2^26 and 400 and exit code 3 belong to the
-> Rust checker only. The worked example in section 2 and the test files in `native/certcheck/tests/golden/` use
-> rules 1, which the Lean checker refuses. The planned `PenteCert/Rules.lean` is `formal/PenteCert/Spec.lean`, and the
-> `docs/lab/` notes cited here are not in this repository (`docs/lab/cert-format.md` is this file).
+> **Read this first (note added for this repository, 22 Dec 2026).** This is the design note of the certificate
+> format, written on 6-7 December 2026 for a Rust checker (`native/certcheck/`), before the Lean checker existed.
+> The byte layout of section 2 is what the certificates use, with rules = 2 in the header (see section 1). What
+> changed since:
+>
+> - **Only the Lean checker counts.** The proof uses `checkFile` in `formal/PenteCert/Check.lean`. Where this
+>   note calls the Rust checker trusted or official, or says the Lean port or the rules sign-off is still to do,
+>   it is out of date. The rules are those of `formal/PenteCert/Spec.lean`.
+> - **What the Lean checker accepts.** Header version 1, rules 2 (Black may pass) and claim 1. An `ASSUME` record
+>   is allowed only for a position that is the root of an earlier file in the list
+>   (`formal/PenteCert/Lanes.lean`). There is no test of measures.
+> - **Rust-only limits.** The limits 2^26 and 400 and exit code 3 belong to the Rust checker only.
+> - **Old examples.** The worked example in section 2 and the test files in `native/certcheck/tests/golden/` use
+>   rules 1, which the Lean checker refuses.
+> - **Missing notes.** The `docs/lab/` notes cited below were the authors' working notes and are not in this
+>   repository (`docs/lab/cert-format.md` is this file). The plan's `PenteCert/Rules.lean` became
+>   `formal/PenteCert/Spec.lean`.
+>
+> For a shorter, current overview of what a certificate stores, see `docs/proof.md`, section 3.
 
 Plan section 5f (docs/lab/assumptions-proof-plan.md). Everything clever is untrusted Rust (the emitter, `pente
 certify`); the trusted checker does simple local checks only, so that its Lean port (plan 5e) stays small and fast.
