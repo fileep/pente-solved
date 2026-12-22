@@ -108,7 +108,7 @@ A second look at the rules, independent of the checker.
 | `counts.json` | Counts from our run |
 
 To run the rules test (Python 3; `gen.py` takes about 1.5 minutes, the Lean step about 40 minutes in Lean's
-interpreter):
+interpreter). On Windows, write `python` instead of `python3`.
 
 ```
 cd formal/rules-review && mkdir t && python3 gen.py

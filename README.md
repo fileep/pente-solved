@@ -49,7 +49,8 @@ judge what the theorem claims.
 7. **Draws** (a full board) count as not a White win, the same as a Black win.
 
 The numbers match the list at the top of `Spec.lean`. That list says it follows a note `docs/lab/rules-signoff.md`.
-The note isn't included; this list is its content.
+The note isn't included; this list is its content. The Lean files are kept exactly as they were checked, so their
+comments still mention such notes.
 
 Points are named as on a Pente board: columns A to T without I, rows 1 to 19 from the bottom. So K10 is the center.
 
@@ -245,8 +246,12 @@ path/to/formal/.lake/build/bin/leancheck --cover runs/*.txt
 path/to/formal/.lake/build/bin/leancheck --cover-pass kpass/k10.pcrt runs/*.txt
 ```
 
-The `--cover` step prints `PENTE IS A WIN FOR WHITE (theorem pente_solved_runs)`. The `--cover-pass` step also
-checks the pass file and prints `... EVEN IF BLACK PASSES AT ONCE (theorem pente_solved_any_pass_opened_runs)`.
+Each run takes minutes to a few hours, depending on the reply (see the per-file times in
+[results/lean.txt](results/lean.txt)). When all 54 outputs are there, the `--cover` step prints
+`PENTE IS A WIN FOR WHITE (theorem pente_solved_runs)`. With only some of them, it prints how many replies are
+covered (one reply class covers 4 or 8 of the 360) and a list of those not yet covered, and exits with code 1.
+The `--cover-pass` step does the same and then checks the pass file (198 MB, about 15 to 45 minutes), printing
+`... EVEN IF BLACK PASSES AT ONCE (theorem pente_solved_any_pass_opened_runs)`. So `--cover` alone is optional.
 Our outputs are [results/cover.txt](results/cover.txt) and [results/cover-pass.txt](results/cover-pass.txt). This
 route has one more thing to trust: that the saved outputs really are those of the runs. The single run doesn't
 need that.
@@ -278,7 +283,9 @@ Every file is described in [docs/files.md](docs/files.md).
 here adds only the `--cover-pass` option and the theorem `pente_solved_any_pass_opened_runs` (in `Main.lean`,
 `Runs.lean` and `Axioms.lean`). The rules, the checker, the soundness proof and `--lanes` are unchanged. To get
 the exact sources of the run's program, undo that change from the repository's top folder:
-`git apply -R docs/run-version.diff`. The program's SHA-256 is in [results/run.txt](results/run.txt).
+`git apply -R docs/run-version.diff`. The SHA-256 of our program is in [results/run.txt](results/run.txt). It
+identifies our binary only: a rebuild from the same sources isn't expected to give the same bytes, so compare
+what the program prints, not checksums.
 
 Some code comments cite notes under `docs/lab/`, which are not included. They were the author's working notes. The
 rules they mention are the ones listed above and in `Spec.lean`, and `docs/lab/cert-format.md` is
