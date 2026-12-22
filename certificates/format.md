@@ -1,7 +1,8 @@
 # Proof certificates: format v1, checker and emitter (as built, 6-7 Dec 2026)
 
 > **Read this first (note added for this repository, 22 Dec 2026).** This is the design note of the certificate
-> format, written on 6-7 December 2026 for a Rust checker (`native/certcheck/`), before the Lean checker existed.
+> format, written on 6-7 December 2026 (the rules-2 part of section 1 was added on 13 December) for a Rust checker
+> (`native/certcheck/`), before the Lean checker existed.
 > The byte layout of section 2 is what the certificates use, with rules = 2 in the header (see section 1). What
 > changed since:
 >
@@ -120,8 +121,8 @@ All integers little-endian, fixed width.
 HEADER (16 + 2n bytes)
   0   8  magic "PENTCERT"
   8   2  version = 1
-  10  2  rules = 1 (section 1; anything else is refused)
-  12  1  claim = 1 (P1Wins: Player 1, who moves first, wins from the root)
+  10  2  rules = 1 (section 1; anything else is refused)   [now 2, Black may pass: see the note at the top]
+  12  1  claim = 1 (P1Wins: Player 1, who moves first, wins from the root; Player 1 is White)
   13  1  reserved = 0
   14  2  n = root length (0..=400; 0 = the empty board)
   16  2n root moves (checker cells), from the empty board: each legal, none winning

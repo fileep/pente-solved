@@ -38,9 +38,15 @@ triangle K10–T10–T19 (column K to T, row 10 to 19, on or below the diagonal 
 are named by that point: L10, L11, M10, …, T19. Only those 54 positions need a proof. The checker compares
 positions under all 8 symmetries.
 
-The final test is `coversAll` in [Check.lean](../formal/PenteCert/Check.lean). For every point other than K10, the
-position "K10, then Black on that point" must equal, under one of the 8 symmetries, the root of a file that was
-accepted.
+The covering is tested in two ways, one for each theorem:
+
+- For `pente_solved_lanes`: `coversAll` in [Check.lean](../formal/PenteCert/Check.lean). For every point other
+  than K10, the position "K10, then Black on that point" must equal, under one of the 8 symmetries, the root of a
+  file that was accepted.
+- For `pente_solved_any_pass_opened_lanes`, the stronger theorem: here no separate test is needed. The file
+  `kpass/k10.pcrt` has as its root the position after K10, Black to move. Its Black node answers all 360 stones,
+  each through a symmetry from one of the 54 assumed reply positions, and it also answers the pass. The checker
+  checks this like any other file.
 
 ## 3. Certificates
 
@@ -57,7 +63,10 @@ Inside the file, the strategy is a tree:
     that point.
   - **A template.** A short stored strategy that must check again at each Black stone it covers.
 
-  The checker replays every Black stone a default covers. It is a way to store less, not to check less.
+  Every Black stone a default covers is still accounted for. For a winning move, one bit test confirms that no
+  covered stone captures anything or lands on that point, and a proved lemma (`default_spec` in Sound.lean)
+  shows that the move then still wins. For a template, the checker plays the template again after each covered
+  stone and after the pass. Defaults save space, and the soundness proof covers every stone.
 
 The tree is cut into **segments**. Each segment stores its exact starting position. A segment can be referred to
 from later in the file, also under a rotation or mirror (`REF`). The checker rebuilds the position and compares it
@@ -135,8 +144,8 @@ None of this needs to be trusted: the checker would refuse a wrong strategy.
    search took 2,517 thread-hours in 4,133 searches. The answer White plays to each reply is in
    [results/replies.csv](../results/replies.csv).
 2. **Writing.** The certificate writer (`pente certify`, [native/src/certify.rs](../native/src/certify.rs)) turned
-   the solver's stored proofs into certificate files. Big replies were split into many files. Writing took about
-   970 thread-hours.
+   the solver's stored proofs into certificate files. Big replies were split into many files. Writing the
+   certificates and N12's second solution took about 970 thread-hours together.
 3. **Making it smaller.** Before the final run, 2,094 files were replaced by smaller ones or by ones with shorter
    wins, each checked by Lean on its own first. One method is to solve a single position again and *graft* the new,
    smaller proof in its place ([certificates/scripts/](../certificates/scripts/)). Which file replaced which is in

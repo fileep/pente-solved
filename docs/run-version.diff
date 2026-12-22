@@ -1,0 +1,80 @@
+diff --git a/formal/Axioms.lean b/formal/Axioms.lean
+index e81998d..2eda259 100644
+--- a/formal/Axioms.lean
++++ b/formal/Axioms.lean
+@@ -3,3 +3,4 @@ import PenteCert
+ #print axioms PenteCert.pente_solved_lanes
+ #print axioms PenteCert.pente_solved_any_pass_lanes
+ #print axioms PenteCert.pente_solved_any_pass_opened_lanes
++#print axioms PenteCert.pente_solved_any_pass_opened_runs
+diff --git a/formal/Main.lean b/formal/Main.lean
+index cb0c13b..0df35e2 100644
+--- a/formal/Main.lean
++++ b/formal/Main.lean
+@@ -90,8 +90,10 @@ def rootOfLine (l : String) : Option (List Nat) :=
+ /-- `leancheck --cover RUN...`: the last step for classes checked in separate runs (theorem `pente_solved_runs`). Each
+     RUN is the saved output of one `--lanes` run. It counts only if it ends in `JOINED n files, n roots`, has n ACCEPTED
+     lines and no other line; its roots are then read back, and the roots of all runs must cover Black's replies. This
+-    step trusts that the saved outputs are those of the runs; `--lanes` over all files at once does not need it. -/
+-def coverMain (xs : List String) : IO UInt32 := do
++    step trusts that the saved outputs are those of the runs; `--lanes` over all files at once does not need it.
++    `--cover-pass FILE RUN...`: then also checks FILE, rooted after White's first stone, which may assume only roots of
++    the counted runs (theorem `pente_solved_any_pass_opened_runs`). -/
++def coverMain (xs : List String) (last : Option String := none) : IO UInt32 := do
+   let mut out : Array Pos := #[]
+   let mut bad := 0
+   let mut files := 0
+@@ -112,7 +114,22 @@ def coverMain (xs : List String) : IO UInt32 := do
+   IO.println s!"{xs.length - bad} runs, {files} files; Black's replies covered: {360 - left.length} of 360"
+   if left ≠ [] then IO.println s!"not covered yet: {left}"
+   if bad == 0 && coversAll out then
+-    IO.println "PENTE IS A WIN FOR WHITE (theorem pente_solved_runs)"; return 0
++    IO.println "PENTE IS A WIN FOR WHITE (theorem pente_solved_runs)"
++    match last with
++    | none => return 0
++    | some x =>
++      let f ← IO.FS.readBinFile x
++      let t0 ← IO.monoMsNow
++      let k := assumedOf f
++      -- `out` holds the roots after Black's first stone, all of them roots of counted runs
++      match k.toList.filter (fun a => !out.contains a), checkFile k f with
++      | [], some (ms, root, n) =>
++        IO.println s!"ACCEPTED {x} {ms} {n} anchors, assumes {k.size}, {f.size} bytes {(← IO.monoMsNow) - t0} ms"
++        if root == opened then
++          IO.println "... EVEN IF BLACK PASSES AT ONCE (theorem pente_solved_any_pass_opened_runs)"; return 0
++        IO.println s!"NOT JOINED: {x} is not rooted after White's first stone"; return 1
++      | miss, some _ => IO.println s!"NOT JOINED: {x} assumes {miss.length} positions that are no roots of the runs"; return 1
++      | _, none => IO.println s!"REJECTED {x} {(← IO.monoMsNow) - t0} ms"; return 1
+   return 1
+ 
+ def main (a : List String) : IO UInt32 := do
+@@ -123,6 +140,7 @@ def main (a : List String) : IO UInt32 := do
+   match a with
+   | "--lanes" :: n :: rest => return ← lanesMain (n.toNat?.getD 1) rest
+   | "--cover" :: rest => return ← coverMain rest
++  | "--cover-pass" :: x :: rest => return ← coverMain rest (some x)
+   | _ => pure ()
+   let (known, bad) ← go a #[] 0
+   if bad == 0 && coversAll known then IO.println "PENTE IS A WIN FOR WHITE (theorem pente_solved)"
+diff --git a/formal/PenteCert/Runs.lean b/formal/PenteCert/Runs.lean
+index 81c8574..c16f878 100644
+--- a/formal/PenteCert/Runs.lean
++++ b/formal/PenteCert/Runs.lean
+@@ -23,4 +23,17 @@ theorem pente_solved_runs (rs : List Run) (h : ∀ r ∈ rs, checkLanes r.1 r.2.
+     (ho : ∀ a ∈ out, ∃ r ∈ rs, a ∈ r.2.2) (hc : coversAll out = true) : PenteIsAWinForWhite :=
+   solved_of_won out (runs_won rs h out ho) hc
+ 
++/-- The stronger theorem, separate runs: a last file `f`, rooted after White's first stone (`opened`, Black to move, the
++    pass answered like every stone), may assume positions `k` that are roots of the earlier runs. The same conclusion as
++    `pente_solved_any_pass_opened_lanes`. -/
++theorem pente_solved_any_pass_opened_runs (rs : List Run) (h : ∀ r ∈ rs, checkLanes r.1 r.2.1 = some r.2.2)
++    (known : Array Pos) (hk : ∀ a ∈ known, ∃ r ∈ rs, a ∈ r.2.2) (f : ByteArray) (k : Array Pos)
++    (ha : k.toList.all (known.contains ·) = true) (ms : List Nat) (n : Nat)
++    (hf : checkFile k f = some (ms, opened, n)) : PenteIsAWinForWhiteAnyPass := by
++  have hw : ∀ a ∈ k, Won a := by
++    intro a m
++    have m' : a ∈ k.toList := by simpa using m
++    exact runs_won rs h known hk a (Array.contains_iff_mem.1 (List.all_eq_true.1 ha a m'))
++  exact start_of_opened (checkFile_sound k hw f ms opened n hf).1
++
+ end PenteCert

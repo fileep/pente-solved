@@ -1,0 +1,15 @@
+The final check: one run of the Lean checker over all certificate files
+
+command    leancheck --lanes 14 @final/all.lst   (output: lean.txt)
+program    leancheck.exe, SHA-256 323286cd17087f95f392acb2f73a3dba3d2a5c9ee87ec495000f0a2ab3ed2124,
+           built with Lean 4.36.0 from formal/ at the run version (see docs/run-version.diff)
+started    2026-12-21 18:47:45 (US Pacific time, UTC-8)
+ended      2026-12-22 01:43:48
+wall time  24,964 s (6 h 56 min)
+threads    14, on a laptop with an Intel i7-1260P (12 cores, 16 threads), Windows 11
+memory     peak 917 MB (mem.txt)
+work       the per-file times in lean.txt add up to 90.8 thread-hours
+result     exit code 0; lean.txt ends with
+             JOINED 22667 files, 22667 roots
+             PENTE IS A WIN FOR WHITE (theorem pente_solved_lanes)
+             ... EVEN IF BLACK PASSES AT ONCE (theorem pente_solved_any_pass_opened_lanes)
