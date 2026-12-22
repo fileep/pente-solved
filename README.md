@@ -46,10 +46,12 @@ judge what the theorem claims.
    position yourself is safe: it does not get your own stones captured.
 6. **Winning.** A player wins at once by making five or more in a row (six or more also counts) or by capturing a
    fifth pair.
-7. **Draws** (a full board) count as not a White win, the same as a Black win.
+7. **Draws** (a full board, or two passes in a row, which can't happen because White never passes) count as not
+   a White win, the same as a Black win.
 
 The numbers match the list at the top of `Spec.lean`. That list says it follows a note `docs/lab/rules-signoff.md`.
-The note isn't included; this list is its content. The Lean files are kept exactly as they were checked, so their
+The note isn't included. Its rules are these, except that it did not let Black pass on the first turn; the
+stronger statement at the end of `Spec.lean` allows that too. The Lean files are kept exactly as they were checked, so their
 comments still mention such notes.
 
 Points are named as on a Pente board: columns A to T without I, rows 1 to 19 from the bottom. So K10 is the center.
