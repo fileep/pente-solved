@@ -1,0 +1,36 @@
+//! Pente engine: rules, evaluation, search, threat solvers, self-play and (optionally) GPU rollouts.
+pub mod board;
+#[cfg(feature = "bitboard")]
+pub mod bitboard;
+pub mod clock;
+pub mod eval;
+pub mod search;
+pub mod threat;
+pub mod gomoku;
+pub mod tss;
+pub mod perft;
+pub mod play;
+pub mod rollout;
+pub mod tree;
+pub mod prove;
+pub mod unfold;
+pub mod dfpn;
+pub mod rank;
+pub mod ptree;
+pub mod andx;
+pub mod ib;
+pub mod order;
+pub mod par;
+pub mod triage;
+pub mod twin;
+pub mod sha256;
+pub mod hygiene;
+#[cfg(feature = "certify")]
+pub mod certify;
+pub mod fastchk;
+#[cfg(feature = "qmemo-stats")]
+pub mod qmemo;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
+#[cfg(all(feature = "gpu", not(target_arch = "wasm32")))]
+pub mod gpu;

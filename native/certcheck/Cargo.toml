@@ -1,0 +1,33 @@
+[package]
+name = "pente-certcheck"
+version = "1.0.0"
+edition = "2024"
+publish = false
+description = "Pente proof certificates: the reference checker (trusted: rules.rs, sym.rs, check.rs) and untrusted tools"
+
+# No dependencies, on purpose: the trusted checker imports nothing (docs/lab/cert-format.md).
+
+[lib]
+name = "certcheck"
+path = "src/lib.rs"
+
+[[bin]]
+name = "certcheck"
+path = "src/main.rs"
+
+[features]
+# Test-only rule and checker mutants (tests/mutants.rs): `mutant(k)` reads a static that the test sets. Never in an
+# official build: the binary refuses to run with it, and it is built with `--profile mutants` (target-cert/mutants/),
+# so it never replaces target-cert/release/certcheck.exe.
+mutants = []
+
+# Overflow checks stay on in the official checker (a wrapped counter must panic, never pass).
+[profile.release]
+overflow-checks = true
+
+[profile.mutants]
+inherits = "release"
+
+# Test builds of this crate alone (target-cert/certtest/): the release settings, in their own directory.
+[profile.certtest]
+inherits = "release"

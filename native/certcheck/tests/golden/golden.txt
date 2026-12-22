@@ -1,0 +1,43 @@
+# golden certificates and the verdict the real checker gives (tests/golden.rs; CERT_BLESS=1 rewrites)
+g01-open-four.pcrt ACCEPTED # Player 1 completes an open four (P1WIN K12)
+g02-four-three.pcrt ACCEPTED # four-three: P1, P2D with an explicit block, DEFTO / DEFREST
+g03-p2-open-four.pcrt ACCEPTED # Player 2 to move facing an open four (P2D, one explicit reply)
+g04-fifth-pair.pcrt ACCEPTED # Player 1 takes the 5th pair (P1WIN N10)
+g05-overline.pcrt ACCEPTED # Player 1 makes six in a row (P1WIN L10)
+g06-diagonal.pcrt ACCEPTED # five on the diagonal (P1WIN O6)
+g07-antidiagonal.pcrt ACCEPTED # five on the anti-diagonal (P1WIN O14)
+g08-safe-gap.pcrt ACCEPTED # Player 1 completes five by moving into M10 _ O10 P10 (no passive capture)
+g09-ref-symmetry.pcrt ACCEPTED # a REF with symmetry 4 (M5 maps to H5's anchor)
+g10-hole.pcrt REJECTED:Hole # one HOLE (emitter output): rejected
+g11-template.pcrt ACCEPTED # P2T: Player 2 cannot stop two open threes
+g12-assume.pcrt CONDITIONAL # ASSUME: accepted given P1Wins after K12
+g13-two-segments.pcrt ACCEPTED # the block K12 as its own anchor, referenced from the root
+g14-ref-quarter-turns.pcrt ACCEPTED # REFs with s = 3, 2, 1 from the replies J12, M11, L8 to H9's anchor (a root invariant under the quarter turn)
+false/f11-def-on-capture.pcrt REJECTED:DefCaptures # DEF on Player 2's capturing reply J10 (east)
+false/f16-def-breaks-flank.pcrt REJECTED:DefCaptures # DEF on K12, which captures the flank K10 of the default's capture N10
+false/f12-p2-fifth-pair.pcrt REJECTED:P2Wins # Player 2's capture F10 is its 5th pair; the certificate plays on
+false/f13-p2-five-edge.pcrt REJECTED:P2Wins # Player 2 completes five on row 1; the certificate answers it
+false/f06-passive-capture.pcrt REJECTED:NotWon # Player 2's E10 into D10 _ F10 G10 is safe; the certificate claims the 5th pair
+false/f14-fake-capture.pcrt REJECTED:NotWon # M10 encloses one stone (X O X): no capture
+false/f15-row-wrap.pcrt REJECTED:NotWon # R5 S5 T5 | A4 B4 is no line
+false/f21-cell-360.pcrt REJECTED:P2Wins # Player 2 completes five at T1 (cell 360), which the slots skip
+false/f22-cell-0.pcrt REJECTED:P2Wins # Player 2 completes five at A19 (cell 0), which the slots skip
+false/f24-def-on-default.pcrt REJECTED:DefOnDefault # DEFREST covers K12, the default cell itself
+false/f25-self-ref.pcrt REJECTED:RefTarget # the root segment's body is REF(0, 0) to itself
+false/f26-ref-caps.pcrt REJECTED:RefMismatch # REF to an anchor with cap2 = 1 (the root has 0)
+false/f27-ref-to-move.pcrt REJECTED:RefMismatch # REF to an anchor with Player 2 to move (the root has Player 1)
+false/f28-wrong-root.pcrt REJECTED:LastNotRoot # the only segment proves g01's position; the header's root is K10 K3
+false/f30-bad-template.pcrt REJECTED:NotWon # a P2T whose template (P1WIN A10) wins nowhere
+false/f31-false-win.pcrt REJECTED:NotWon # P1WIN A10 (not a win)
+false/f33-occupied.pcrt REJECTED:Illegal # P1WIN L10, a cell Player 2 holds
+false/f34-first-move.pcrt REJECTED:RootIllegal # the root starts at K11, not K10
+false/f40-assume-root.pcrt REJECTED:AssumeNotSmaller # ASSUME of the root itself (a cycle)
+false/f17-p2-overline.pcrt REJECTED:P2Wins # Player 2's F6 makes six in a row (C6-H6); the certificate answers it
+false/f18-p2-five-vertical.pcrt REJECTED:P2Wins # Player 2 completes B2-B6 (B1 is Player 1's); the certificate answers B6
+false/f19-p2-five-diagonal.pcrt REJECTED:P2Wins # Player 2 completes B6-F2 on the diagonal (A7 is Player 1's); the certificate answers F2
+false/f20-p2-five-antidiagonal.pcrt REJECTED:P2Wins # Player 2 completes B2-F6 on the anti-diagonal (A1 is Player 1's); the certificate answers F6
+false/f35-p1-item-at-p2-node.pcrt REJECTED:WrongSide # P1WIN K12 at a node where Player 2 (with an open four) moves
+false/f36-default-not-win.pcrt REJECTED:DefaultNotWin # P2D A10 (not a win) with A10 answered explicitly and DEF on the block K12
+false/f37-default-occupied.pcrt REJECTED:DefaultNotWin # P2D H5, an occupied cell where `wins_at` alone says Player 1 wins; DEFREST
+false/f38-no-replies.pcrt REJECTED:NoReplies # an unreferenced segment: a full board, Player 2 to move, P2 with no slots
+false/f39-ref-direction.pcrt REJECTED:RefMismatch # g14 with s = 1 and s = 3 exchanged (the inverse REF direction)

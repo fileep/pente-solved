@@ -1,0 +1,128 @@
+[package]
+name = "pente"
+version = "0.2.0"
+edition = "2024"
+publish = false
+description = "Fast Pente engine: rules, symmetry-aware search, threat solver, self-play, GPU rollouts, WebAssembly build"
+
+[lib]
+name = "pente_core"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "pente"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli", "certify"]
+cli = []
+# proof certificates (docs/lab/cert-format.md): `pente certify`, src/certify.rs; the checker crate native/certcheck
+# (no dependencies; the engine depends on it for its item writer and the advisory in-process check, never the reverse)
+certify = ["dep:pente-certcheck"]
+gpu = ["dep:cudarc"]
+# a faster global allocator (off by default; build with --features mimalloc). Measured 2026-12-01: 13% more MID calls
+# per CPU-second on B-quiet and B-tac (same MID calls). The fastest build measured is the profile-guided one,
+# `native/tools/pgo.sh --features mimalloc --profile release-abort`: 16-17% more MID calls per CPU-second.
+mimalloc = ["dep:mimalloc"]
+# bitboard line words for the continuous-four solver (off by default; build with --features bitboard)
+bitboard = []
+# lab ideas (docs/lab/PLAN.md), all off by default: threat-search hot paths. hot-a4: no heap allocation per VCF
+# node (pooled buffers, a line table; no effect with bitboard, whose search already has per-ply buffers); hot-a6:
+# defender captures that cannot stop the threat are counted as searched, not searched (same search, node for node:
+# the stone list is reordered as the make/undo would; also on the bitboard search); hot-a7: a per-solver cache of
+# VCF results by exact key (dropped)
+hot-a4 = []
+hot-a6 = []
+hot-a7 = []
+hotpaths = ["hot-a4", "hot-a6", "hot-a7"]
+# profile-driven pure-speed changes on top of bitboard (identical MID counts; docs/lab/baseline.md, bitboard profile)
+bb-opt = ["bitboard"]
+# A16 (docs/lab/profile-fast3.md): the continuous-four solver's defender nodes take the defender's capture slots from
+# the attacker node (one 112-slot scan there, then the four lines through the attacker's move) instead of a full
+# scan per node. Same lists, identical MID counts.
+cap-hint = ["bitboard"]
+# A17 (docs/lab/threat-memo.md): counts the continuous-four solver's repeated questions per caller kind (calls,
+# repeats, time in repeats, a simulated memo; printed at the end of dfpn-tree). Measured NO-GO for a memo: repeats
+# carry 1-2% of the solver's time. Off by default; no effect on the search.
+qmemo-stats = []
+# A15 change 1 (docs/lab/a15-capfacts.md): capture facts in the segment-delta table. Each `dt` entry also carries the
+# change in each colour's capture patterns on the line and the placed stone's capture directions; the make keeps
+# per-line capture counts and totals, so `has_capture_bb` / `capture_count_bb` read a total, `capture_slots_bb`
+# compares 128 bytes instead of the 112-slot pattern scan, and the make's capture test comes from its own loads.
+# Same search, node for node.
+capfacts = ["bb-opt"]
+# A18 M2 (docs/lab/a18-vleaf.md): at the continuous-four solver's defender nodes, the child of an answer that
+# captures nothing is predicted without the make where it exits at once (a five, depth 0, a defender four, a known
+# failure); in record mode the zone note of such an answer is read without its make too. Same search, node for
+# node. vleaf-check: plays each predicted child and reply and compares (slow); vleaf-stats: the census of the
+# children's exits (printed at the end of dfpn-tree; no effect on the search).
+vleaf = ["capfacts"]
+# A15 change 2 (docs/lab/a15-change2.md): fused scoring table and integer move keys. The `line_fresh` table also
+# counts the capture shapes of `move_score_line` per line (`lfx`, u64 entries), so the continuous-four solver's
+# attacker nodes score each candidate from the four entries `line_fresh_bb` loads (no board reads) as an exact
+# integer packed with the cell, and sort integers instead of (cell, f64, bool) tuples. Same order, same search.
+fusedkey = ["bitboard"]
+# A15 change 2 follow-on (docs/lab/a15-change2.md): `eval::move_score` takes its value from the line words
+# (`move_key_bb`: four table reads instead of the `line` score and 24 board bytes), so df-pn's candidate scoring is
+# cheaper and the full make no longer keeps `Position::line` (20 windows x 5 cells x 2 colours per stone). Same
+# values, same search.
+noline = ["fusedkey"]
+vleaf-check = ["vleaf"]
+vleaf-stats = ["bitboard"]
+# lab only (G1, PLAN D6): --dump-labels FILE / --oracle-first FILE [--oracle-force] hooks in Dfpn::mid (dfpn/labels.rs)
+labels = []
+# A19 (docs/lab/a11-tt16.md): chess-style compact table entries. Tables of 256 MB or more under the default
+# replacement policy hold 16-byte entries (pn and dn 30 bits, best move 10, width 8, work log-scaled to 8, 42 key
+# bits) in 64-byte aligned buckets of 4, one cache line per probe instead of two. Same 64-bit key check; the work
+# loses up to 1/8 (bit length kept), which can break replacement ties differently.
+tt16 = []
+# fast7 (brainstorm of 3 Dec, docs/lab/profile-fast6-prod.md): exact speed changes, each on its own feature. All
+# keep the search the same, node for node (identical MID counts); debug builds check each against the old computation.
+# keys64: the 8 keys as one 64-byte aligned block (two aligned 32-byte halves, no cache-line split per key update).
+keys64 = []
+# snapundo: every make records the keys, `bt` and `ct` before it (3 more entries in `dts`); the undo restores them
+# instead of replaying the key, line-count and capture-count updates (the line words, `sc`, `cc` and the stone list
+# are undone as before). Debug builds recompute and compare after every undo.
+snapundo = ["capfacts"]
+# zcount: the VCF zone's membership test from per-cell counts instead of a linear scan of the zone, and in record mode
+# a capturing reply's zone note taken while defend_bb still has the reply made (no second make / undo; the stone list
+# is reordered as that make / undo would). Same zone list in the same order. Debug builds check both against the old code.
+zcount = ["bitboard"]
+# seendedup: the solver's list builders (capture cells, five cells, the answer list, the attacker's move list) drop
+# repeats with a bitset of the cells seen instead of a linear scan, and the capture-pattern scratch array is not zeroed.
+# Same lists in the same order.
+seendedup = ["bitboard"]
+
+[dependencies]
+pente-certcheck = { path = "certcheck", optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+mimalloc = { version = "0.1", default-features = false, optional = true }
+cudarc = { version = "=0.19.10", default-features = false, features = ["std", "driver", "nvrtc", "dynamic-loading", "cuda-12090"], optional = true }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+debug = "line-tables-only"
+
+# the checker crate keeps overflow checks inside the engine build too (the advisory `certify` check)
+[profile.release.package.pente-certcheck]
+overflow-checks = true
+
+# development builds of the certificate work (target dir/cert/): the release profile without LTO, 16 codegen units
+[profile.cert]
+inherits = "release"
+lto = false
+codegen-units = 16
+
+# The release profile with panic = "abort" (no unwinding tables or landing pads). Off by default: build with
+# `cargo build --profile release-abort` (the exe lands in target/release-abort/). Nothing in the engine catches a
+# panic (no catch_unwind); thread joins only unwrap, so a panic ends the run either way. What changes: the process
+# ends at the first panic instead of after the other threads finish (thread::scope), a dfpn-tree <tree>.lock file
+# is left behind, and rank.rs's `Job` drop (which wakes waiters when the rank service thread dies) never runs.
+# Tests and benches ignore this setting (they always unwind). Measured 2026-12-01: 0.4-0.7% faster than release
+# (within noise), and the exe is 29% smaller.
+[profile.release-abort]
+inherits = "release"
+panic = "abort"

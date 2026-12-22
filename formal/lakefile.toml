@@ -1,0 +1,9 @@
+name = "PenteCert"
+defaultTargets = ["leancheck"]
+
+[[lean_lib]]
+name = "PenteCert"
+
+[[lean_exe]]
+name = "leancheck"
+root = "Main"

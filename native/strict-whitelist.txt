@@ -1,0 +1,116 @@
+# Strict whitelist (hygiene R0, native/src/hygiene.rs; docs/lab/assumptions-proof-plan.md section 5).
+#
+# A run with no infinite-board option (--near, --lattice-sym, --box, --near-p1 and the rest of
+# hygiene::IB_FLAGS) refuses every UNTAGGED proofs file or tree file (written before mode tags, or by fast8.exe and
+# older builds) whose SHA-256 is not listed here. Tagged files never consult this list: their header says what they
+# are. The engine finds this file as native/strict-whitelist.txt under the nearest ancestor of its exe's directory,
+# then of the current directory; --strict-whitelist FILE reads another list, whose admissions taint the run's files
+# (adhoc-whitelist), so only this reviewed list yields strict outputs.
+#
+# Format: "<sha256>  <path from the repo root, no spaces>  <note>"; '#' comments and blank lines are skipped; the
+# engine matches the digest only (the path and note are documentation). A digest may appear more than once.
+#
+# Listing a file asserts only this: the run that wrote it, and every file that run loaded (seeds, its own resumed
+# tree and proofs file), used no infinite-board option. It says nothing about A6 (zones), B14, I6 (mixed binaries
+# and epochs) or A8 (key collisions): those still apply to every file here. Labels oracles (--oracle-*) only order
+# or force Player 1's moves, which cannot make a proof wrong.
+#
+# How to check a run before adding a line: read args.txt / flags.txt / config.txt next to the file and every
+# "command:" line of its logs (dfpn-tree logs the full command line at each start, to its log and stderr). The
+# file's history must be complete: a command line that wrote this very file and started it fresh (no --resume, no
+# --load-proofs; a resume of a copied tree needs the copied tree checked the same way). No line may hold a
+# hygiene::IB_FLAGS token, an fx-explore option (--explore-near, --explore-window, --explore-sym: an uncommitted
+# worktree of 30 Nov - 1 Dec) or an uncertified mode (--gomoku, --threat, --zone-transfer: a legacy tree does not
+# record them, so a strict resume would take its proofs as certified). Every --seed-proofs file (and a resume's own
+# tree and proofs) must itself be listed here: a seed tagged now was rewritten after the run, since builds before
+# mode tags refuse tagged files. `pente proofs-mode FILE` prints the digest, the mode, what the run files next to it
+# say, and a line to paste only when that check passes there (it is an aid: runs made elsewhere and copied have
+# their logs elsewhere, and need the check by hand). Hash with `sha256sum -b` and relative forward-slash paths.
+# Rewriting a listed file (pdiff.py rediff, a resume) changes its digest: it then needs listing again (fail-closed).
+#
+# Every file below was made before the first infinite-board commit (dd9bbec, 1 Dec 13:17), or by a lab binary
+# whose infinite-board options default to off, with command lines checked on 5 Dec 2026. The 30 Nov builds named in
+# those command lines are master builds from before dd9bbec (pente-m5, pente-m6, pente-m7 in native/target/release;
+# pente-m7 is commit b4462e4), and master never held the fx-explore options (git log -S). Binary check, 5 Dec: those
+# three hold none of the infinite-board code's messages ("EXPLORATION run (infinite-board mode B1", "runs are
+# EXPLORATION: give --tree"; fast8.exe holds both) nor fx-explore's ("marked EXPLORED", "EXPLORATION tree"), and no
+# binary in native/target*/release or data/lab-bin holds fx-explore's (option names alone prove nothing: a compiler
+# can fold a short constant comparison, and a hygiene build holds no "explore-near" string although it tests for it).
+# So the chains of seeds behind the 30 Nov files end in runs that could not use an infinite-board option.
+#
+# Not hashed (strict by date, but not in the plan's list; check and add only when a strict run needs them): the
+# other data/trees files from before 1 Dec 13:17, e.g. ptree-5b.txt and the 30 Nov seeds behind it.
+
+99a6b0b70118f0177238dcaafba875133011cd68a8bba0ecc21e3e3e8cb4f0f3  data/lab-trees/e7x/rf-g8/t-proofs.bin  fast6-labels, 2 Dec; args.txt and t.log: 1 command line, no ib flag, no seeds (labels oracle: Player 1 only)
+3faadfabe76253a52375171729e032dcd7a111a12c0b903cf152aa5e790cdbf3  data/lab-trees/e7x/rf-g8/t.txt  fast6-labels, 2 Dec; args.txt and t.log: 1 command line, no ib flag, no seeds (labels oracle: Player 1 only)
+fa5e9b5cb45d3c8c7723331395c13fa64c909952f46340a87d8d26c677b29c37  data/lab-trees/e7x/rf-j10-L11/t-proofs.bin  fast6-labels, 2 Dec; args.txt and t.log: 1 command line, no ib flag, no seeds (labels oracle: Player 1 only)
+3f7d7adae75c97803937d11eaf58938e9f3cc4e965f20b1a1f7f358903d79679  data/lab-trees/e7x/rf-j10-L11/t.txt  fast6-labels, 2 Dec; args.txt and t.log: 1 command line, no ib flag, no seeds (labels oracle: Player 1 only)
+0b257a15f143005b01fefaaf7520f7865d1ed89b075af760bdc3b739d101e1ba  data/lab-trees/e7x/rf-k11/t-proofs.bin  fast6-labels, 2 Dec; args.txt and t.log: 1 command line, no ib flag, no seeds (labels oracle: Player 1 only)
+dac8d9a69cc8ff379068c186e69a97041077d65d4a6eaab6987e78e4d17adca6  data/lab-trees/e7x/rf-k11/t.txt  fast6-labels, 2 Dec; args.txt and t.log: 1 command line, no ib flag, no seeds (labels oracle: Player 1 only)
+c3174fe18a67b40ce49a5f6408614255f3a53eec8a56dc4acbe2e779d6361e7e  docs/lab/results/d16h-rf-keep2/g8.tree/t-proofs.bin  fast5-labels, 2 Dec; config.txt + suite STD flags; the command: line in d16h-rf-keep2/g8.log: no ib flag, no seeds, no resume (labels oracle)
+9b4a8dd398bb6708310d64cbf68d71cddc504a7e0ee13822a2e090999069b6d2  docs/lab/results/d16h-rf-keep2/g8.tree/t.txt  fast5-labels, 2 Dec; config.txt + suite STD flags; the command: line in d16h-rf-keep2/g8.log: no ib flag, no seeds, no resume (labels oracle)
+cd4074c150283b264f67b5c7fef3819e466e5e00cc9459989b499d55fdc50d18  docs/lab/results/d16h-rf-keep2/h9.tree/t-proofs.bin  fast5-labels, 2 Dec; config.txt + suite STD flags; t.log and h9.log: 1 command line, no ib flag, no seeds (labels oracle)
+3b05e491263cab5c128f71b67b8cf33a470d20818fa2558b6d66da08c47f0d63  docs/lab/results/d16h-rf-keep2/h9.tree/t.txt  fast5-labels, 2 Dec; config.txt + suite STD flags; t.log and h9.log: 1 command line, no ib flag, no seeds (labels oracle)
+5f73296206c7d06aa8a32cc4571677b5c53542a16ad35ebb7c1502f078494213  docs/lab/results/d16h-rf-keep2/j10-K13.tree/t-proofs.bin  fast5-labels, 2 Dec; config.txt + suite STD flags; t.log and j10-K13.log: 1 command line, no ib flag, no seeds (labels oracle)
+6933a350865839e099d9cdb67fb60b05938a7b25edea6c94e92ead6d927a044b  docs/lab/results/d16h-rf-keep2/j10-K13.tree/t.txt  fast5-labels, 2 Dec; config.txt + suite STD flags; t.log and j10-K13.log: 1 command line, no ib flag, no seeds (labels oracle)
+d1d446d17c1d76428431d91c3f23bad338ff1600fbe6616565688770618aeeee  docs/lab/results/d16h-rf-keep2/j10-L11.tree/t-proofs.bin  fast5-labels, 2 Dec; config.txt + suite STD flags; t.log and j10-L11.log: 1 command line, no ib flag, no seeds (labels oracle)
+94301b49dda915742db27da361b0d2909e45a0ef8566aa965165e95ff4094f81  docs/lab/results/d16h-rf-keep2/j10-L11.tree/t.txt  fast5-labels, 2 Dec; config.txt + suite STD flags; t.log and j10-L11.log: 1 command line, no ib flag, no seeds (labels oracle)
+62c393713c94cb14b58c1d840dcbdd25a8855572d8ae6f22883f58bf9130b2e1  docs/lab/results/d16h-rf-keep2/j10-M9.tree/t-proofs.bin  fast5-labels, 2 Dec; config.txt + suite STD flags; t.log and j10-M9.log: 1 command line, no ib flag, no seeds (labels oracle)
+05a715905e9ca94fc8ff6e0b683690c9d780ace8dc2f0fcb3d079f98276204fa  docs/lab/results/d16h-rf-keep2/j10-M9.tree/t.txt  fast5-labels, 2 Dec; config.txt + suite STD flags; t.log and j10-M9.log: 1 command line, no ib flag, no seeds (labels oracle)
+a6e37f48d1b8e65dfd9e6df9c6776a1ed4db8acb924cbb3cf25edd9b6164c4e3  docs/lab/results/d16h-rf-keep2/k11.tree/t-proofs.bin  fast5-labels, 2 Dec; config.txt + suite STD flags; the command: line in d16h-rf-keep2/k11.log: no ib flag, no seeds, no resume (labels oracle)
+07dc898720c84f3539fa6ef9d68db76b41af13312c3a97fe6254a1d812d9023a  docs/lab/results/d16h-rf-keep2/k11.tree/t.txt  fast5-labels, 2 Dec; config.txt + suite STD flags; the command: line in d16h-rf-keep2/k11.log: no ib flag, no seeds, no resume (labels oracle)
+34481e078c5b6143246a700d91adf24b0ba61a93f3b98612aca52b51e4702284  data/lab-trees/j11-real/t-proofs.bin  fast8, 4 Dec 20:59; args.txt and t.log: 1 command line, no ib flag; resumed a copy of ptree-top3.txt (listed) with --no-load-proofs; seeds e7x/rf-k11 and d16h h9, g8 (listed)
+a0956c9cc4ffd372788eca4cd995bb67d63a56832135e9a4d210916fa69a5ecb  data/lab-trees/j11-real/t.txt  fast8, 4 Dec 20:59; args.txt and t.log: 1 command line, no ib flag; resumed a copy of ptree-top3.txt (listed) with --no-load-proofs; seeds e7x/rf-k11 and d16h h9, g8 (listed)
+cdac5355265c1dd59977e42eb3a0e9ce39df78185aaa403a6355bc87099d6a61  data/trees/j11-real-baseline/k11-proofs.bin  pente-m7, 30 Nov 23:00 - 1 Dec 00:34 (before dd9bbec); its .log: 1 command line, no ib flag, no seeds (README.txt)
+2353be9dc1357f21629feec5106c36a09d9054d0f4421e6b114a2942669f5bd5  data/trees/j11-real-baseline/k11.txt  pente-m7, 30 Nov 23:00 - 1 Dec 00:34 (before dd9bbec); its .log: 1 command line, no ib flag, no seeds (README.txt)
+b1058d93fbabdb5e559b0eb8a23f76b742ea3793a9085b32ce6002666210f4fd  data/trees/j11-real-baseline/h9-proofs.bin  pente-m7, 30 Nov 23:00 - 1 Dec 00:34 (before dd9bbec); its .log: 1 command line, no ib flag, no seeds (README.txt)
+2e8f3fc3a986f5eb7f29eb463d495f5560d68f0e58ebf21742ae119040273e99  data/trees/j11-real-baseline/h9.txt  pente-m7, 30 Nov 23:00 - 1 Dec 00:34 (before dd9bbec); its .log: 1 command line, no ib flag, no seeds (README.txt)
+67d04422956c32110d2bdb91149a39941f7cd61a1372af8c2b475c6fe51d9607  data/trees/j11-real-baseline/g8-proofs.bin  pente-m7, 30 Nov 23:00 - 1 Dec 00:34 (before dd9bbec); its .log: 1 command line, no ib flag, no seeds (README.txt)
+395b11dbf39568819ee28ac3d2a961b3383c53755aedb788d8228e89664c4380  data/trees/j11-real-baseline/g8.txt  pente-m7, 30 Nov 23:00 - 1 Dec 00:34 (before dd9bbec); its .log: 1 command line, no ib flag, no seeds (README.txt)
+718d215f8e3bb2ba48ce78d8b340297328f94a133238f33aa1fe7f5a8a6c9a0a  data/trees/l10/ptree-4-l10-pf-proofs.bin  pente-order (I6), 30 Nov 19:17 (before dd9bbec); docs/dfpn-tree-4-l10-portfolio.log: 1 command line, no ib flag, no seeds
+3112accab9acc39bbc56c08e493615d2d01da9083eccfa2cbdfae1fe43d43c5f  data/trees/l10/ptree-4-l10-pf.txt  pente-order (I6), 30 Nov 19:17 (before dd9bbec); docs/dfpn-tree-4-l10-portfolio.log: 1 command line, no ib flag, no seeds
+70aa4799276199640b14227069cbf3bbc94b64ef66070b5d89e8cdf4deda7d08  data/lab-trees/e7-k11-real/k11-proofs.bin  fast6-labels, 2 Dec; flags.txt; k11.log: 8 command lines (7 resumes of its own tree), no ib flag, no seeds (labels oracle)
+0bba8d0923c21a2f1e52445dd5455b4dc4464fa86218620f33f94df7c963dd16  data/lab-trees/e7-k11-real/k11.txt  fast6-labels, 2 Dec; flags.txt; k11.log: 8 command lines (7 resumes of its own tree), no ib flag, no seeds (labels oracle)
+97ed05b4a256f7ea9703591a5db952f785c792f7604f7096330db0f69e016088  data/lab-trees/e7-kpass-real/kp-proofs.bin  fast6, 2 Dec; args.txt; kp.log: 1 command line, no ib flag; seeded only from e7-k11-real/k11-proofs.bin (listed)
+97d36f39f9a722fe3e1ba40edaa3765bb246eecc8181db0402eb392e97ab6158  data/lab-trees/e7-kpass-real/kp.txt  fast6, 2 Dec; args.txt; kp.log: 1 command line, no ib flag; seeded only from e7-k11-real/k11-proofs.bin (listed)
+5aa47474b7810c74221bfde41ea38c697037434c8ba29be225ed29a8c0e0dd51  data/lab-trees/e7-k11-closed/k11c-proofs.bin  fast6-labels, 2 Dec; args.txt; k11c.log: 1 command line, no ib flag, no seeds (labels oracle)
+80812f218e3a3108c0fe1c5535c12f067f1b75a1f7f9c2cc2eb07772c59d815f  data/lab-trees/e7-k11-closed/k11c.txt  fast6-labels, 2 Dec; args.txt; k11c.log: 1 command line, no ib flag, no seeds (labels oracle)
+9b7a4766c677153ab7e679a2d6d0833d1b34e9f10f60049f9dcbb84aaa655c3c  data/lab-trees/e7-kpass-closed/kp-proofs.bin  fast6, 2 Dec; args.txt; kp.log: 1 command line, no ib flag; seeded only from e7-k11-closed/k11c-proofs.bin (listed)
+a8f2efd099450270dc5993d75f49db00bd454c1a4d958a2dc4fb1a16022ae5d8  data/lab-trees/e7-kpass-closed/kp.txt  fast6, 2 Dec; args.txt; kp.log: 1 command line, no ib flag; seeded only from e7-k11-closed/k11c-proofs.bin (listed)
+c64c2563526408fff08763d9f7e74b12be6cab2985cc8d0ab23d2cae8bdd6c84  data/trees/ptree-top3-proofs.bin  pente-m7, 30 Nov 22:58 (before dd9bbec); docs/dfpn-tree-top3.log: 2 command lines (the first fresh, then one --resume), no ib flag; seeds top-5, top-l10, the 33 survey4/j10-* (all listed below)
+41a7c5e8531424d3cf96ab559834cb5650efebe90fef4455585fb0defa54d8a7  data/trees/ptree-top3.txt  pente-m7, 30 Nov 22:58 (before dd9bbec); docs/dfpn-tree-top3.log: 2 command lines (the first fresh, then one --resume), no ib flag; seeds top-5, top-l10, the 33 survey4/j10-* (all listed below)
+2492eae233a5c4578c5da38b7af33864f5eb3bd07542027d69acd57c59b8ea0c  data/trees/top-5-proofs.bin  pente-m7, 30 Nov 19:20 (seed of ptree-top3): a copy of top5b-proofs.bin, written by `dfpn-tree --resume --no-load-proofs` of a copy of data/trees/ptree-5b.txt (docs/lab/hygiene-provenance/top5b.log, copied from the 30 Nov session's scratchpad: 1 command line, no ib flag, no seeds; docs/strategy-2026-11-30.md 19:35); ptree-5b.txt: pente-m6, docs/dfpn-tree-5b.log: 1 fresh command line, no ib flag, seeds ptree-ml7, proofs-x-g11-j12, ptree-mir7, proofs-x-l11-j12, proofs-line5 (30 Nov and earlier, builds without ib code)
+50b9e66faf082c3606056ed3204d45b27315445e4cf490cee3289e95edf35163  data/trees/top-l10-proofs.bin  pente-m7, 30 Nov 19:20 (seed of ptree-top3): written by `dfpn-tree --resume --no-load-proofs --proofs ../data/trees/top-l10-proofs.bin` of a copy of data/trees/l10/ptree-4-l10-pf.txt (listed) (docs/lab/hygiene-provenance/topl10.log, copied from the 30 Nov session's scratchpad: 1 command line, no ib flag, no seeds)
+6853db26b94c00b21d411853d8336297abf04757d4db64101c7eb9ad7cd7ffed  data/trees/survey4/j10-J12.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-J12.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+47897badef7f7ded29b5df81a12eafc3129b1c15b4a5d0a3eddd87e469c097df  data/trees/survey4/j10-J13.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-J13.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+45556fa732565762d710a8d2b5929b87fa8ab3ce5c97653eec7acc6bf6d70429  data/trees/survey4/j10-J14.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-J14.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+c95325bafd878b8c429152ed5da1130b0a680dcd4e5d4f5cbb996dbc3813198e  data/trees/survey4/j10-J7.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-J7.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+48f6f2499f8f65436ed7e49f1c1e08eda7bac7c74a892076428d5dbc73b4cbed  data/trees/survey4/j10-J8.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-J8.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+f57672dd24ec61265bb9056bcf324b7bd5514a60c9e6b32913b068d1ea4abbda  data/trees/survey4/j10-J9.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-J9.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+d8c32078192c0a882c8fa6372d5e3fce981e952ef28ad32c012598322c9145c7  data/trees/survey4/j10-K12.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-K12.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+b0cd56113400ddb6893c8b0adddccd491c469ee0b21388b974a7810985b25f37  data/trees/survey4/j10-K13.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-K13.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+2e5f6ede4b925ed1ee6dbb29be3519ff43b0edaf97247831cfef6e33a9112aa1  data/trees/survey4/j10-K14.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-K14.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+ccca4221ef49cdb92d81d587bf2f9ca25e8d150e293d589b056b738d46f32ff2  data/trees/survey4/j10-K7.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-K7.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+0f9260b3d73e0268ee04269e046ca93db8155f7cdf6f25176017cf56d8319e23  data/trees/survey4/j10-K8.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-K8.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+8a4c9f3dbcba66d27da21e0aacca39064aacec8422ec9ce62908c76449ba39ec  data/trees/survey4/j10-K9.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-K9.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+006481d08657fd64a8a169974d7516aeeb104202009c907243176d7b19cd9d2f  data/trees/survey4/j10-L11.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-L11.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+4489e29c03fe45858bb323b400ee12555907d37f5666d733ffac991512c52caa  data/trees/survey4/j10-L12.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-L12.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+57a9a249cf611235998eeb4be345bc6eba75fb6a91d66bb53e201d0a04c6d074  data/trees/survey4/j10-L13.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-L13.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+7a32f2b812d4c24862449ac0d013ba99b3be4f791c3c501e7377f9df31ce6248  data/trees/survey4/j10-L14.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-L14.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+8b0db0c003863dc42d4589dc2da5bc95bb7cc23b02907a2cf711fb773b314a4e  data/trees/survey4/j10-L7.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-L7.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+3eee200051a7e28488f506abf2191bee20f7abd90f816d2dbc76ae1209bf89d7  data/trees/survey4/j10-L8.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-L8.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+e53f9215e43f3f7a35b664954832bcbfeeba343c54eddfd8b8d55caedd25ba0d  data/trees/survey4/j10-M10.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-M10.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+5c9bfe1af6b47759315c7b8b594731564018ec855e5b67b2037de524918a31a4  data/trees/survey4/j10-M11.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-M11.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+02b0fbb55db92bdb10da29ebaa8c4bd42b0d1252ef9383bc8604205120162788  data/trees/survey4/j10-M12.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-M12.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+326d388fac8e8fc9083a02acff573a42335575a7db710aa7e03179b089023c34  data/trees/survey4/j10-M13.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-M13.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+cc2d05120e5be93a40a9405c07273ac30ba40b555e37b96ca20ae8194381dca2  data/trees/survey4/j10-M14.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-M14.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+57f173b9e514d714ac3d31b17121d089a783439f87b02dbaeece0881f23d70b2  data/trees/survey4/j10-M7.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-M7.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+16ad0b0633403b28a79b0269ebdbf3670024ee81310fc8c69f45c17db64d2d63  data/trees/survey4/j10-M8.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-M8.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+95e6454c956c63dd2b79d819153c13b5d7733f78b62a153a6c627fbc2f929407  data/trees/survey4/j10-M9.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-M9.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+c7d6970021669db34e652764dc812fadae256dda786e13fb582ac51911964908  data/trees/survey4/j10-N10.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-N10.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+87ea5073543a3cc6f7f877a0e69d703da15b3e22cd74fe8a25150c13a1b2b589  data/trees/survey4/j10-N11.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-N11.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+9d0caf9de47b722a0f03a0af827d5595da5abd5ded5d7a6931401ee79fb8d0c0  data/trees/survey4/j10-N12.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-N12.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+d430253b2d5b117d34fb7513bae050c46780102a82c24414b797e422bfc3cfe7  data/trees/survey4/j10-N13.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-N13.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+ed03662ea42bb78e0a8109e5490db046e3e3996b29a7b6cee7e223ddd33d2185  data/trees/survey4/j10-N7.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-N7.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+ded614577607a50334bf3be5591f48bea0065653a5d62e00e6ce7628200a801b  data/trees/survey4/j10-N8.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-N8.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs
+3ef5604a64b62885068879dbd9dc145c1c0928217986c58366b702f2d7a05443  data/trees/survey4/j10-N9.bin  pente-m5, 30 Nov (seed of ptree-top3); docs/survey4/j10-N9.log: 1 command line, a fresh dfpn-opening --proofs of this file, no ib flag, no seeds, no --load-proofs

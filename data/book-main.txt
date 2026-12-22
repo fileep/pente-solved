@@ -1,0 +1,30 @@
+# Player 1's winning moves on the main line of the K10 J11 class (free rule), for `dfpn-tree --book`.
+# Format (native/src/order.rs): MOVES => M1 [M2 ...]; MOVES is the move list from the empty board, `*` any one
+# move. A line without `*` matches its position under any symmetry and move order; a line with `*` matches the
+# move list cell by cell. Only the order of Player 1's candidates depends on this file, never a proof.
+# Written by hand from docs/strategy-2026-11-30.md (item 1); tools/book_harvest.py writes lines in this format.
+
+K10 J11 => H10
+K10 J11 H10 J10 => J9
+
+# the J12 recapture after each of P2's four moves at the 5-stone position
+K10 J11 H10 J10 J9 K8 => J12
+K10 J11 H10 J10 J9 G11 => J12
+K10 J11 H10 J10 J9 H8 => J12
+K10 J11 H10 J10 J9 L11 => J12
+
+# the main line
+K10 J11 H10 J10 J9 K8 J12 G11 => K12
+K10 J11 H10 J10 J9 K8 J12 G11 K12 H12 => L12
+K10 J11 H10 J10 J9 K8 J12 G11 K12 H12 L12 F10 => J13
+K10 J11 H10 J10 J9 K8 J12 G11 K12 H12 L12 F10 J13 H10 => J9
+
+# its J-mirror (column x -> 16 - x: K <-> H, L <-> G, M <-> F). The mirror of the opening K10 J11 H10 is
+# H10 J11 K10, the same stones; it is written in the legal order (the first move is the centre). The J-mirror is
+# not one of the board's 8 symmetries (they turn about the centre K10), so table keys and the book's exact
+# matching do not identify a position with its J-mirror: these lines are needed (`pente keys` gives different
+# canonical keys for ...J9 K8 and ...J9 H8, and for ...J9 G11 and ...J9 L11)
+K10 J11 H10 J10 J9 H8 J12 L11 => H12
+K10 J11 H10 J10 J9 H8 J12 L11 H12 K12 => G12
+K10 J11 H10 J10 J9 H8 J12 L11 H12 K12 G12 M10 => J13
+K10 J11 H10 J10 J9 H8 J12 L11 H12 K12 G12 M10 J13 K10 => J9

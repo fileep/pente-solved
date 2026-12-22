@@ -1,0 +1,4 @@
+54 runs, 22666 files; Black's replies covered: 360 of 360
+PENTE IS A WIN FOR WHITE (theorem pente_solved_runs)
+ACCEPTED kpass/k10.pcrt [180] 215895 anchors, assumes 54, 198293441 bytes 2817023 ms
+... EVEN IF BLACK PASSES AT ONCE (theorem pente_solved_any_pass_opened_runs)

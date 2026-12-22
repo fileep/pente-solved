@@ -1,0 +1,1 @@
+longest lane 10.64 h, mean 9.87 h by the class runs' times
