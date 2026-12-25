@@ -141,7 +141,7 @@ None of this needs to be trusted: the checker would refuse a wrong strategy.
 
 1. **Search.** A solver written in Rust ([native/](../native/)) searched each of the 54 reply classes with
    proof-number search (df-pn). A neural network, KataPente, was used only to order the moves to try. The
-   search took 2,517 thread-hours in 4,133 searches. The answer White plays to each reply is in
+   search took about 2,200 thread-hours in about 4,200 search runs. The answer White plays to each reply is in
    [results/replies.csv](../results/replies.csv).
 2. **Writing.** The certificate writer (`pente certify`, [native/src/certify.rs](../native/src/certify.rs)) turned
    the solver's stored proofs into certificate files. Big replies were split into many files. Writing the

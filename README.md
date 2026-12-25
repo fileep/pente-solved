@@ -66,13 +66,13 @@ Points are named as on a Pente board: columns A to T without I, rows 1 to 19 fro
 | Certificate files | 22,667 files, 31,077,682,282 bytes (31 GB); 1,254,019,132 bytes (1.25 GB) as a `tar.xz` |
 | Longest win in the stored strategy | ends on move 69 (we did not try to find the shortest possible) |
 | Final Lean check | one run over all files: 24,964 s (6 h 56 min) on 14 threads, 91 thread-hours, peak memory 917 MB |
-| Search for the strategy | 2,517 thread-hours (4,133 searches), on a laptop with an Intel i7-1260P (see note) |
+| Search for the strategy | about 2,200 thread-hours (about 4,200 search runs), on a laptop with an Intel i7-1260P (see note) |
 | Writing the certificates, and N12's second solution | about 970 thread-hours together |
 | Lean | version 4.36.0, no Mathlib; `lake build` of the checker takes about 1.5 minutes |
 
 Per Black reply (White's answer, size, longest line, search time): [results/replies.csv](results/replies.csv).
-Its search times add up to 2,547 hours, because 12 searches served two replies and are counted under both; the
-2,517 above counts each search once. The run's start, end and program are in [results/run.txt](results/run.txt).
+Its search times add up to 2,217 hours, because 12 searches served two replies and are counted under both; the
+figure above (2,187, rounded to about 2,200) counts each search once. The run's start, end and program are in [results/run.txt](results/run.txt).
 
 ## How the proof works, in short
 

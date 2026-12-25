@@ -146,8 +146,8 @@ differ. The names of the seven are the keys of `M` in `mutant.py`. Use a limit t
 rows show longest wins above 69. The 2,094 rows whose new file is in `all.lst` are the files of `swap/`, and none
 of them has a win later than move 69.
 
-`replies.csv` adds up to 2,547 thread-hours. 12 searches served two replies and are counted under both, so the
-2,517 hours of the paper count each search once.
+`replies.csv` adds up to 2,217 thread-hours. 12 searches served two replies and are counted under both, so the
+paper's figure (2,187, rounded to about 2,200) counts each search once.
 
 `cover.txt` and `cover-pass.txt` came from joining 54 saved outputs, one per reply class. Those outputs aren't
 included, so these two files are a record only. The single run of `lean.txt` doesn't need them. The README shows
