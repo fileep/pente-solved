@@ -1,0 +1,16 @@
+The second check: the same command, with the Lean checker rebuilt from this repository's formal/
+
+command    leancheck --lanes 14 @final/all.lst
+program    leancheck.exe, SHA-256 4bc053f0449ba1f66b67cb48a29313b840f8941892b4b3b17a48ae89af2c2e11,
+           built with Lean 4.36.0 from formal/ at commit 10f18c8 (formal/ is the same in release v1.0
+           and in later commits)
+started    2026-12-24 14:16:02 (US Pacific time, UTC-8)
+ended      2026-12-24 23:18:50
+threads    14, on the same laptop as run.txt
+work       the per-file times add up to 97.0 thread-hours
+result     exit code 0, no error output; the output ends with
+             JOINED 22667 files, 22667 roots
+             PENTE IS A WIN FOR WHITE (theorem pente_solved_lanes)
+             ... EVEN IF BLACK PASSES AT ONCE (theorem pente_solved_any_pass_opened_lanes)
+           Every ACCEPTED line has the same root, anchors, assumptions and size as in lean.txt;
+           only the times differ.

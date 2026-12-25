@@ -15,7 +15,7 @@
 > - **Rust-only limits.** The limits 2^26 and 400 and exit code 3 belong to the Rust checker only.
 > - **Old examples.** The worked example in section 2 and the test files in `native/certcheck/tests/golden/` use
 >   rules 1, which the Lean checker refuses.
-> - **Missing notes.** The `docs/lab/` notes cited below were the authors' working notes and are not in this
+> - **Missing notes.** The `docs/lab/` notes cited below were the author's working notes and are not in this
 >   repository (`docs/lab/cert-format.md` is this file). The plan's `PenteCert/Rules.lean` became
 >   `formal/PenteCert/Spec.lean`.
 >

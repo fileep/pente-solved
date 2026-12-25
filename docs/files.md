@@ -139,6 +139,7 @@ differ. The names of the seven are the keys of `M` in `mutant.py`. Use a limit t
 | `replies.csv` | Per Black reply: White's answer, the number of stored turns (`proof_nodes`), the move on which the longest stored win ends, the search time in thread-hours, and a note |
 | `cover.txt`, `cover-pass.txt` | An earlier check by the separate-runs route (`--cover`, `--cover-pass`) |
 | `run.txt` | The final run: command, program checksum, start and end time, threads, memory, result |
+| `rerun.txt` | The second run, with the checker rebuilt from this repository's `formal/`: command, program checksum, times, result |
 
 `swap.tsv` has 2,115 rows for 2,100 old paths. When a file was replaced more than once, its last row counts.
 6 rows are for an older N12 folder that the final list doesn't use (`classes/N12/j/00373`, `00417`, `00516`,
@@ -148,6 +149,9 @@ of them has a win later than move 69.
 
 `replies.csv` adds up to 2,217 thread-hours. 12 searches served two replies and are counted under both, so the
 paper's figure (2,187, rounded to about 2,200) counts each search once.
+
+The `proof_nodes` of `replies.csv` add up to 5,372,131,599 stored turns. The pass file `kpass/k10.pcrt`, which has
+no row, stores another 42,261,583, for 5,414,393,182 in all (the paper's 5.41 billion).
 
 `cover.txt` and `cover-pass.txt` came from joining 54 saved outputs, one per reply class. Those outputs aren't
 included, so these two files are a record only. The single run of `lean.txt` doesn't need them. The README shows
@@ -162,7 +166,7 @@ how to repeat this route.
 - `format.md`: the certificate format, byte by byte, with the design decisions. Read its first note: it was
   written before the Lean checker existed, and the note says what changed.
 - `scripts/`: the scripts of the last stage (re-solving, grafting, swapping, checksums, the final run), kept
-  exactly as they were run. They use absolute paths of the authors' computer and tools that aren't included, so
+  exactly as they were run. They use absolute paths of the author's computer and tools that aren't included, so
   they are for reading, not for running. They are not needed to check the proof.
 
 | Script | What it did |

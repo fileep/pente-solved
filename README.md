@@ -68,6 +68,7 @@ Points are named as on a Pente board: columns A to T without I, rows 1 to 19 fro
 | Certificate files | 22,667 files, 31,077,682,282 bytes (31 GB); 1,254,019,132 bytes (1.25 GB) as a `tar.xz` |
 | Longest win in the stored strategy | ends on move 69 (we did not try to find the shortest possible) |
 | Final Lean check | one run over all files: 24,964 s (6 h 56 min) on 14 threads, 91 thread-hours, peak memory 917 MB |
+| Second Lean check | the same command with the checker rebuilt from `formal/` as published here, 24 Dec 2026: all 22,667 files accepted and joined ([results/rerun.txt](results/rerun.txt)) |
 | Search for the strategy | about 2,200 thread-hours (about 4,200 search runs), on a laptop with an Intel i7-1260P (see note) |
 | Writing the certificates, and N12's second solution | about 970 thread-hours together |
 | Lean | version 4.36.0, no Mathlib; `lake build` of the checker takes about 1.5 minutes |
