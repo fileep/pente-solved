@@ -16,6 +16,8 @@ PENTE IS A WIN FOR WHITE (theorem pente_solved_lanes)
 
 The paper is [paper/pente.pdf](paper/pente.pdf). The certificates are in the
 [v1.0 release](https://github.com/fileep/pente-solved/releases/tag/v1.0) of this repository (one 1.25 GB file).
+A copy of the certificates and of this repository is archived at Zenodo:
+[doi.org/10.5281/zenodo.25620734](https://doi.org/10.5281/zenodo.25620734).
 
 ## Contents of this README
 
